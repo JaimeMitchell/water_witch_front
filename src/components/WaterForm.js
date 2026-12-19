@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import '../App.css';
 
-const fountainObj = {
+const initialFormData = {
   latitude: '',
   longitude: '',
   address: '',
@@ -14,308 +14,326 @@ const fountainObj = {
   email: '',
 };
 
-const WaterForm = (props) => {
-  const [formData, setFormData] = useState(fountainObj);
+const locationTypes = [
+  'Public Fill Station',
+  'Public Hose Bibb',
+  'Park Drinking Fountain',
+  'Non-Profit Fill Station',
+  'Non-Profit Hose Bibb',
+  'Private Fill Station',
+  'Private Hose Bibb',
+  'Bottle',
+];
+
+const boroughs = ['Manhattan', 'Brooklyn', 'Bronx', 'Queens', 'Staten Island'];
+
+const WaterForm = ({ handleFormSubmit }) => {
+  const [formData, setFormData] = useState(initialFormData);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [locationMessage, setLocationMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const handleChange = (event) => {
-    let fieldValue = event.target.value;
-    const fieldName = event.target.name;
-    if (fieldName === 'latitude' || fieldName === 'longitude') {
-      try {
-        fieldValue = parseFloat(fieldValue);
-        if (isNaN(fieldValue)) {
-          fieldValue = '';
-        }
-      } catch (exception) {
-        fieldValue = '';
-      }
-    }
-    const newFormData = { ...formData, [fieldName]: fieldValue };
-    setFormData(newFormData);
+    const { name, value } = event.target;
+    setFormData((currentData) => ({ ...currentData, [name]: value }));
+    setErrorMessage('');
+    setSuccessMessage('');
   };
 
-  //HANDLE SUBMIT
-  const handleSubmit = (event) => {
+  const handleUseMyLocation = () => {
+    setLocationMessage('');
+    if (!navigator.geolocation) {
+      setLocationMessage('Location sharing is not available in this browser.');
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setFormData((currentData) => ({
+          ...currentData,
+          latitude: coords.latitude.toFixed(6),
+          longitude: coords.longitude.toFixed(6),
+        }));
+        setIsLocating(false);
+        setLocationMessage('Your coordinates are ready to review.');
+      },
+      () => {
+        setIsLocating(false);
+        setLocationMessage(
+          'We could not get your location. You can enter the coordinates instead.'
+        );
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+    );
+  };
+
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const latitude = parseFloat(formData.latitude);
-    const longitude = parseFloat(formData.longitude);
-    const newFormData = {
-      ...formData,
-      latitude,
-      longitude,
-    };
-    props.handleFormSubmit(newFormData);
-    setFormData(fountainObj);
+    setIsSubmitting(true);
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    try {
+      await handleFormSubmit({
+        ...formData,
+        latitude: parseFloat(formData.latitude),
+        longitude: parseFloat(formData.longitude),
+      });
+      setFormData({ ...initialFormData });
+      setLocationMessage('');
+      setSuccessMessage('Thank you — your water stop has been added to the map.');
+    } catch {
+      setErrorMessage(
+        'We could not save this location just now. Please try again in a moment.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div>
-      <br/>
-
-      <p className='wic'>Add Water Location</p>
-      <form className='water-container' onSubmit={handleSubmit}>
-        <div className='form-group'>
-
-          <label htmlFor='latitude'>Latitude </label>
-          <input
-            type='number'
-            step='0.0000001'
-            name='latitude'
-            id='latitude'
-            value={formData.latitude}
-            placeholder='Latitude Required'
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <div className='form-group'>
-          <label htmlFor='longitude'>Longitude </label>
-          <input
-            type='number'
-            step='0.0000001'
-            name='longitude'
-            id='longitude'
-            value={formData.longitude}
-            placeholder='Longitude Required'
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <div>
-          <label htmlFor='name'>Name </label>
-          <input
-            type='text'
-            id='name'
-            placeholder='Location Name Required'
-            name='name'
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor='address'>Address </label>
-          <input
-            type='text'
-            id='address'
-            placeholder='Required'
-            name='address'
-            value={formData.address}
-            onChange={handleChange}
-          />
-        </div>
-
-        <div>
-          <label htmlFor='details'>Details </label>
-          <input
-            type='text'
-            id='details'
-            placeholder='Required'
-            name='details'
-            value={formData.details}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <br />
-        <div>
-          <label>
-            <p className='wic'>Type Required:</p>
-          </label>
-          <input
-            type='radio'
-            label='Public Fill Station'
-            name='type'
-            id='Public Fill Station'
-            value='Public Fill Station'
-            checked={formData.type === 'Public Fill Station'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Public Fill Station'> Public Fill Staton</label>
-          <br />
-          <input
-            type='radio'
-            label='Public Hose Bibb'
-            name='type'
-            id='Public Hose Bibb'
-            value='Public Hose Bibb'
-            checked={formData.type === 'Public Hose Bibb'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Public Hose Bibb'> Public Hose Bibb</label>
-          <br />
-          <input
-            type='radio'
-            label='Park Drinking Fountain'
-            name='type'
-            id='Park Drinking Fountain'
-            value='Park Drinking Fountain'
-            checked={formData.type === 'Park Drinking Fountain'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Park Drinking Fountain'>
-            {' '}
-            Park Drinking Fountain
-          </label>
-          <br />
-          <input
-            type='radio'
-            label='Non-Profit Fill Station'
-            name='type'
-            id='Non-Profit Fill Station'
-            value='Non-Profit Fill Station'
-            checked={formData.type === 'Non-Profit Fill Station'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Non-Profit Fill Station'>
-            {' '}
-            Non-Profit Fill Station
-          </label>
-          <br />
-          <input
-            type='radio'
-            label='Non-Profit Hose Bibb'
-            name='type'
-            id='Non-Profit Hose Bibb'
-            value='Non-Profit Hose Bibb'
-            checked={formData.type === 'Non-Profit Hose Bibb'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Non-Profit Hose Bibb'> Non-Profit Hose Bibb</label>
-          <br />
-          <input
-            type='radio'
-            label='Private Fill Station'
-            name='type'
-            id='Private Fill Station'
-            value='Private Fill Station'
-            checked={formData.type === 'Private Fill Station'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Private Fill Station'> Private Fill Station</label>
-          <br />
-          <input
-            type='radio'
-            label='Private Hose Bibb'
-            name='type'
-            id='Private Hose Bibb'
-            value='Private Hose Bibb'
-            checked={formData.type === 'Private Hose Bibb'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Private Hose Bibb'> Private Hose Bibb</label>
-          <br />{' '}
-          <div>
-            <input
-              type='radio'
-              label='Bottle'
-              name='type'
-              id='Bottle'
-              value='Bottle'
-              checked={formData.type === 'Bottle'}
-              onChange={handleChange}
-              required
-            />
-            <label htmlFor='Bottle'> Bottle</label>
+    <section className='water-form-page'>
+      <div className='water-form-card'>
+        <header className='water-form-header'>
+          <div className='water-form-emblem' aria-hidden='true'>
+            <svg viewBox='0 0 48 48' focusable='false'>
+              <path d='M24 5C18 14 11 21 11 29a13 13 0 0 0 26 0c0-8-7-15-13-24Z' />
+              <path d='M18 30a6 6 0 0 0 6 6' />
+            </svg>
           </div>
-        </div>
-        <br />
-        <div>
-          <label>
-            <p className='wic'> Borough Required:</p>
-          </label>
+          <div>
+            <p className='water-form-eyebrow'>A little help goes a long way</p>
+            <h2>Add a water stop</h2>
+            <p className='water-form-intro'>
+              Share a refill spot and help someone find a drink nearby.
+            </p>
+          </div>
+          <span className='water-form-time'>About 2 min</span>
+        </header>
 
-          <input
-            type='radio'
-            id='Manhattan'
-            name='borough'
-            value='Manhattan'
-            checked={formData.borough === 'Manhattan'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Manhattan'> Manhattan</label>
-          <br />
-          <input
-            type='radio'
-            id='Brooklyn'
-            name='borough'
-            value='Brooklyn'
-            checked={formData.borough === 'Brooklyn'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Brooklyn'> Brooklyn</label>
-          <br />
-          <input
-            type='radio'
-            id='Bronx'
-            name='borough'
-            value='Bronx'
-            checked={formData.borough === 'Bronx'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Bronx'> Bronx</label>
-          <br />
-          <input
-            type='radio'
-            id='Queens'
-            name='borough'
-            value='Queens'
-            checked={formData.borough === 'Queens'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Queens'> Queens</label>
-          <br />
-          <input
-            type='radio'
-            id='Staten Island'
-            name='borough'
-            value='Staten Island'
-            checked={formData.borough === 'Staten Island'}
-            onChange={handleChange}
-            required
-          />
-          <label htmlFor='Staten Island'> Staten Island</label>
-        </div>
-        <br />
-        <p className='wic'> Point Person:</p>
-        <div>
-          <label htmlFor='phone'>Phone </label>
-          <input
-            type='text'
-            id='phone'
-            placeholder='Phone NOT Required'
-            name='phone'
-            value={formData.phone}
-            onChange={handleChange}
-          />
-        </div>
-        <div>
-          <label htmlFor='email'>Email </label>
-          <input
-            type='email'
-            id='email'
-            placeholder='Email NOT Required'
-            name='email'
-            value={formData.email}
-            onChange={handleChange}
-          />
-        </div>
+        <form className='water-form' onSubmit={handleSubmit}>
+          <section className='water-form-section' aria-labelledby='location-heading'>
+            <div className='water-form-section-heading'>
+              <span className='water-form-step'>01</span>
+              <div>
+                <h3 id='location-heading'>Where is it?</h3>
+                <p>Give this spot a name and a pin.</p>
+              </div>
+            </div>
 
-        <input className='water-container' type='submit' value='Submit' />
-      </form>
-    </div>
+            <div className='water-form-fields'>
+              <div className='water-field water-field-wide'>
+                <label htmlFor='name'>Location name <span>Required</span></label>
+                <input
+                  type='text'
+                  id='name'
+                  name='name'
+                  autoComplete='organization'
+                  placeholder='e.g. Washington Square Park fountain'
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
+              <div className='water-field water-field-wide'>
+                <label htmlFor='address'>Street address <span>Optional</span></label>
+                <input
+                  type='text'
+                  id='address'
+                  name='address'
+                  autoComplete='street-address'
+                  placeholder='Street, cross streets, or a nearby landmark'
+                  value={formData.address}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+
+            <div className='water-coordinate-heading'>
+              <div>
+                <h4>Map coordinates <span>Required</span></h4>
+                <p>Drop a precise pin, or use your current location.</p>
+              </div>
+              <button
+                className='water-location-button'
+                type='button'
+                onClick={handleUseMyLocation}
+                disabled={isLocating || isSubmitting}
+              >
+                <svg viewBox='0 0 20 20' aria-hidden='true'>
+                  <path d='M10 2v2m0 12v2M2 10h2m12 0h2' />
+                  <circle cx='10' cy='10' r='5.5' />
+                  <circle cx='10' cy='10' r='1.5' />
+                </svg>
+                {isLocating ? 'Finding you…' : 'Use my location'}
+              </button>
+            </div>
+
+            <div className='water-form-fields water-coordinate-fields'>
+              <div className='water-field'>
+                <label htmlFor='latitude'>Latitude</label>
+                <input
+                  type='number'
+                  inputMode='decimal'
+                  step='any'
+                  min='-90'
+                  max='90'
+                  id='latitude'
+                  name='latitude'
+                  placeholder='40.7128'
+                  value={formData.latitude}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div className='water-field'>
+                <label htmlFor='longitude'>Longitude</label>
+                <input
+                  type='number'
+                  inputMode='decimal'
+                  step='any'
+                  min='-180'
+                  max='180'
+                  id='longitude'
+                  name='longitude'
+                  placeholder='-74.0060'
+                  value={formData.longitude}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+            {locationMessage && (
+              <p className='water-form-hint' role='status'>{locationMessage}</p>
+            )}
+          </section>
+
+          <section className='water-form-section' aria-labelledby='kind-heading'>
+            <div className='water-form-section-heading'>
+              <span className='water-form-step'>02</span>
+              <div>
+                <h3 id='kind-heading'>What kind of water stop?</h3>
+                <p>Choose the closest match.</p>
+              </div>
+            </div>
+
+            <fieldset className='water-type-fieldset'>
+              <legend className='water-visually-hidden'>Water stop type</legend>
+              <div className='water-type-options'>
+                {locationTypes.map((type) => {
+                  const typeId = type.toLowerCase().replace(/\s+/g, '-');
+                  return (
+                    <label
+                      className={`water-type-option${formData.type === type ? ' is-selected' : ''}`}
+                      htmlFor={`water-type-${typeId}`}
+                      key={type}
+                    >
+                      <input
+                        type='radio'
+                        id={`water-type-${typeId}`}
+                        name='type'
+                        value={type}
+                        checked={formData.type === type}
+                        onChange={handleChange}
+                        required
+                      />
+                      <span className='water-type-indicator' aria-hidden='true' />
+                      <span>{type}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <div className='water-form-fields water-detail-fields'>
+              <div className='water-field'>
+                <label htmlFor='borough'>Borough <span>Required</span></label>
+                <select
+                  id='borough'
+                  name='borough'
+                  value={formData.borough}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value='' disabled>Select a borough</option>
+                  {boroughs.map((borough) => (
+                    <option value={borough} key={borough}>{borough}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className='water-field water-field-wide'>
+                <label htmlFor='details'>Helpful details <span>Required</span></label>
+                <textarea
+                  id='details'
+                  name='details'
+                  rows='3'
+                  placeholder='Where in the park? Is it easy to access?'
+                  value={formData.details}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+          </section>
+
+          <details className='water-contact-details'>
+            <summary>
+              <span>
+                <strong>Add a point of contact</strong>
+                <small>Optional — share a phone number or email</small>
+              </span>
+              <span className='water-contact-toggle' aria-hidden='true'>+</span>
+            </summary>
+            <div className='water-form-fields water-contact-fields'>
+              <div className='water-field'>
+                <label htmlFor='phone'>Phone <span>Optional</span></label>
+                <input
+                  type='tel'
+                  id='phone'
+                  name='phone'
+                  autoComplete='tel'
+                  placeholder='(212) 555-0123'
+                  value={formData.phone}
+                  onChange={handleChange}
+                />
+              </div>
+              <div className='water-field'>
+                <label htmlFor='email'>Email <span>Optional</span></label>
+                <input
+                  type='email'
+                  id='email'
+                  name='email'
+                  autoComplete='email'
+                  placeholder='name@example.com'
+                  value={formData.email}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+          </details>
+
+          {errorMessage && (
+            <p className='water-form-message is-error' role='alert'>{errorMessage}</p>
+          )}
+          {successMessage && (
+            <p className='water-form-message is-success' role='status'>{successMessage}</p>
+          )}
+
+          <div className='water-form-footer'>
+            <p>Thanks for helping keep NYC hydrated.</p>
+            <button className='water-submit-button' type='submit' disabled={isSubmitting}>
+              {isSubmitting ? 'Adding your spot…' : 'Add to the map'}
+              {!isSubmitting && <span aria-hidden='true'>→</span>}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
   );
 };
 

@@ -1,39 +1,72 @@
 import { useEffect, useState } from 'react';
-import { Marker, useMap, Popup } from 'react-leaflet';
+import { CircleMarker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 
-const blackIcon = new L.Icon({
-  iconUrl:
-    'https://cdn.rawgit.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-black.png',
-  shadowUrl:
-    'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
+const LocationMarker = () => {
+  const [position, setPosition] = useState(null);
 
-function LocationMarker(props) {
+  useMapEvents({
+    locationfound: (event) => {
+      setPosition(event.latlng);
+    },
+  });
+
+  return position ? (
+    <CircleMarker
+      center={position}
+      radius={7}
+      pathOptions={{
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#168de2',
+        fillOpacity: 1,
+      }}
+    />
+  ) : null;
+};
+
+export const LocateMeControl = () => {
   const map = useMap();
-  const [location, setLocation] = useState(null);
 
   useEffect(() => {
-    map.locate({ setView: true, maxZoom: 11 });
-    map.on('locationfound', (e) => {
-      setLocation(e.latlng);
+    const LocateControl = L.Control.extend({
+      options: { position: 'topleft' },
+
+      onAdd() {
+        const container = L.DomUtil.create(
+          'div',
+          'leaflet-bar leaflet-control leaflet-control-locate'
+        );
+        const button = L.DomUtil.create(
+          'button',
+          'leaflet-control-locate-button',
+          container
+        );
+
+        button.type = 'button';
+        button.title = 'Locate me';
+        button.setAttribute('aria-label', 'Locate me');
+        button.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.25"/><circle class="locate-target-center" cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
+
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.on(button, 'click', () => {
+          map.locate({ setView: true, maxZoom: 16 });
+        });
+
+        return container;
+      },
     });
+
+    const control = new LocateControl();
+    map.addControl(control);
+
+    return () => {
+      map.removeControl(control);
+    };
   }, [map]);
 
-  return location ? (
-    <Marker position={[location.lat, location.lng]} icon={blackIcon}>
-      <Popup>
-        You are dowsing here! <br />
-        {location.lat}
-        <br />
-        {location.lng}
-      </Popup>
-    </Marker>
-  ) : null;
-}
+  return null;
+};
 
 export default LocationMarker;
