@@ -44,7 +44,6 @@ export const LocateMeControl = () => {
         );
 
         button.type = 'button';
-        button.title = 'Locate me';
         button.setAttribute('aria-label', 'Locate me');
         button.innerHTML =
           '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="6.25"/><circle class="locate-target-center" cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>';
