@@ -1,6 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, GeoJSON, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 
 import './App.css';
@@ -10,6 +13,16 @@ import LocationMarker from './components/LocationMarker';
 import FilterMenu from './components/FilterMenu';
 import WaterForm from './components/WaterForm';
 import axios from 'axios';
+
+const API_BASE_URL = (
+  process.env.REACT_APP_API_URL || 'http://localhost:5000'
+).replace(/\/+$/, '');
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
 const blueIcon = new L.Icon({
   iconUrl:
@@ -57,7 +70,7 @@ const violetIcon = new L.Icon({
 
 const addFountainAPI = (marker) => {
   return axios
-    .post(`${process.env.REACT_APP_BACKEND_URL}/fountains`, marker)
+    .post(`${API_BASE_URL}/fountains`, marker)
     .then((response) => response.data)
     .catch((err) => console.log(err));
 };
@@ -78,7 +91,7 @@ const App = () => {
   };
 
   const requestUrl = useMemo(() => {
-    let url = `${process.env.REACT_APP_BACKEND_URL}/fountains`;
+    let url = `${API_BASE_URL}/fountains`;
     if (selectedType) {
       url += `?type=${selectedType}`;
     }
