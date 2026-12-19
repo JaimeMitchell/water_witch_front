@@ -14,9 +14,15 @@ import FilterMenu from './components/FilterMenu';
 import WaterForm from './components/WaterForm';
 import axios from 'axios';
 
-const API_BASE_URL = (
-  process.env.REACT_APP_API_URL || 'http://localhost:5000'
-).replace(/\/+$/, '');
+const configuredApiUrl = (process.env.REACT_APP_API_URL || '')
+  .trim()
+  .replace(/\/+$/, '');
+const API_BASE_URL =
+  window.location.hostname === 'localhost'
+    ? 'http://localhost:5000'
+    : configuredApiUrl && configuredApiUrl !== 'https://vercel.app'
+      ? configuredApiUrl
+      : 'https://water-witch-back-tau.vercel.app';
 
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
