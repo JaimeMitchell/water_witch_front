@@ -119,6 +119,10 @@ body {
   font-size: clamp(0.9rem, 1.2vw, 1rem);
   letter-spacing: 0.08em;
   line-height: 1.3;
+  white-space: nowrap;
+}
+.app-header .app-brand h1 {
+  white-space: nowrap;
 }
 .app-shell .app-eyebrow,
 .map-view .map-filter-label,
@@ -262,49 +266,49 @@ body {
 
 @media (max-width: 520px) {
   .app-header .app-brand {
-    width: 100%;
-    min-width: 0;
-    gap: 6px;
-  }
-  .app-header .app-brand > div:last-child { min-width: 0; }
-  .app-header .app-brand h1 { font-size: clamp(2rem, 7.5vw, 2.6rem); }
-  .app-header .app-brand .app-eyebrow {
-    font-size: 0.9rem;
-    letter-spacing: 0.04em;
-  }
-}
-
-@media (max-width: 320px) {
-  .app-header .app-brand-mark {
-    width: 72px;
-    height: 108px;
-  }
-}
-
-@media (max-width: 280px) {
-  .app-header .app-brand-mark {
-    width: 60px;
-    height: 90px;
-  }
-  .app-header .app-brand h1 { font-size: 1.8rem; }
-  .app-header .app-brand .app-eyebrow { font-size: 0.9rem; }
-}
-
-@media (max-width: 240px) {
-  .app-header .app-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     width: 100%;
     min-width: 0;
     gap: 4px;
+    padding-top: 1.2rem;
   }
-  .app-header .app-brand > div:last-child { min-width: 0; }
+  .app-header .app-brand > div:last-child {
+    width: 100%;
+    min-width: 0;
+  }
   .app-header .app-brand-mark {
-    width: 52px;
-    height: 78px;
+    width: clamp(96px, 28vw, 120px);
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+  .app-header .app-brand h1 { font-size: clamp(2rem, 7.5vw, 2.6rem); }
+  .app-header .app-brand .app-eyebrow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    font-size: clamp(0.9rem, 3.8vw, 1rem);
+    letter-spacing: 0.025em;
+  }
+}
+
+@media (max-width: 240px) {
+  .app-shell { padding-inline: 4px; }
+  .app-header .app-brand {
+    gap: 3px;
+    padding-top: 1rem;
+  }
+  .app-header .app-brand-mark {
+    width: 76px;
+    height: 114px;
   }
   .app-header .app-brand h1 { font-size: 1.55rem; }
   .app-header .app-brand .app-eyebrow {
-    font-size: 0.85rem;
-    letter-spacing: 0.025em;
+    font-size: 0.76rem;
+    letter-spacing: 0;
   }
 }
 
