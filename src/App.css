@@ -175,23 +175,6 @@ button {
   box-shadow: 0 12px 32px rgba(23, 58, 58, 0.08);
 }
 
-.map-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-}
-
-.map-caption h2 {
-  margin: 0;
-  color: var(--water-ink);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.4rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
 .map-tools {
   display: flex;
   gap: 9px;
@@ -1186,15 +1169,6 @@ button {
     width: 100%;
     min-height: 54px;
     font-size: 0.96rem;
-  }
-
-  .map-caption {
-    align-items: flex-start;
-    padding: 17px;
-  }
-
-  .map-caption h2 {
-    font-size: 1.2rem;
   }
 
   .map-tools {

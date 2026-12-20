@@ -192,13 +192,7 @@ const App = () => {
           />
         )}
         {selectedOption === 'map' && (
-          <section className='map-view' aria-labelledby='map-heading'>
-            <div className='map-caption'>
-              <div>
-                <p className='app-eyebrow'>A little refreshment, nearby</p>
-                <h2 id='map-heading'>Find a water stop</h2>
-              </div>
-            </div>
+          <section className='map-view' aria-label='Water stop map'>
             <div className='map-tools' role='group' aria-label='Map tools'>
               <button
                 type='button'
