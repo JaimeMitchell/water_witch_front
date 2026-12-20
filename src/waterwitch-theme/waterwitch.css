@@ -1,0 +1,282 @@
+/* WaterWitch • Import once, after the app's existing styles. Keep assets/ beside this file. */
+@font-face {
+  font-family: "WW Fraunces";
+  src: url("./assets/Fraunces-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Indigo ink */
+:root {
+  --ww-paper: #f7f7f9;
+  --ww-card: #fffefa;
+  --ww-ink: #222441;
+  --ww-brand: #31306a;
+  --ww-primary: #31306a;
+  --ww-accent: #0b6869;
+  --ww-wash: #edeffa;
+  --ww-muted: #515873;
+  --ww-rule: #d6d9e5;
+  --ww-field: #778094;
+  --ww-edge: #ccd1e6;
+  --ww-hover: #24234f;
+  --ww-tower: url("./assets/indigo.webp");
+}
+
+/* Harbor wash */
+:root[data-ww-theme="harbor"] {
+  --ww-paper: #e9f5f1;
+  --ww-card: #fcfffc;
+  --ww-ink: #173d41;
+  --ww-brand: #064d53;
+  --ww-primary: #006866;
+  --ww-accent: #086665;
+  --ww-wash: #d9f1ee;
+  --ww-muted: #3b6163;
+  --ww-rule: #c1dcd6;
+  --ww-field: #658884;
+  --ww-edge: #b4d8d2;
+  --ww-hover: #004d4d;
+  --ww-tower: url("./assets/waterwitch-tower.webp");
+}
+
+/* Sienna sketch */
+:root[data-ww-theme="sienna"] {
+  --ww-paper: #faf0e3;
+  --ww-card: #fffbf3;
+  --ww-ink: #332628;
+  --ww-brand: #492a26;
+  --ww-primary: #943a26;
+  --ww-accent: #91371e;
+  --ww-wash: #f9e7d5;
+  --ww-muted: #674e46;
+  --ww-rule: #e2cfc0;
+  --ww-field: #917667;
+  --ww-edge: #e4c3ac;
+  --ww-hover: #722a1d;
+  --ww-tower: url("./assets/sienna.webp");
+}
+
+:root {
+  --ww-display: "WW Fraunces", Georgia, "Times New Roman", serif;
+  --ww-shadow: 0 4px 16px rgb(32 29 40 / 5%);
+  --water-paper: var(--ww-card);
+  --water-ink: var(--ww-ink);
+  --water-muted: var(--ww-muted);
+  --water-deep: var(--ww-primary);
+  --water-teal: var(--ww-accent);
+  --water-mint: var(--ww-wash);
+  --water-line: var(--ww-rule);
+}
+
+body {
+  background: var(--ww-paper);
+  color: var(--ww-ink);
+}
+
+.app-shell { color: var(--ww-ink); }
+
+/* Keep the original text, site name and navigation accessible. */
+.app-shell .app-brand { gap: 11px; }
+@media (min-width: 820px) {
+  .app-shell .app-header { padding-block: 16px; }
+}
+.app-header .app-brand-mark,
+.water-form-header .water-form-emblem {
+  background: var(--ww-tower) center / contain no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.app-header .app-brand-mark {
+  width: clamp(64px, 9vw, 112px);
+  height: clamp(96px, 13.5vw, 168px);
+  flex: none;
+}
+.water-form-header .water-form-emblem {
+  width: clamp(52px, 5.5vw, 68px);
+  height: auto;
+  aspect-ratio: 2 / 3;
+  flex: none;
+}
+.app-header .app-brand-mark > svg,
+.water-form-header .water-form-emblem > svg { display: none; }
+
+.app-header .app-brand h1,
+.map-view .map-caption h2,
+.water-form-card .water-form-header h2,
+.water-form-card .water-form-section-heading h3 {
+  font-family: var(--ww-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--ww-brand);
+}
+.app-header .app-brand h1 {
+  font-size: clamp(1.72rem, 3vw, 2.2rem);
+  line-height: 1.03;
+}
+.app-shell .app-eyebrow,
+.map-view .map-filter-label,
+.water-form-card .water-form-eyebrow {
+  color: var(--ww-accent);
+}
+.app-header .app-header-note {
+  color: var(--ww-brand);
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.app-shell .app-navigation {
+  background: var(--ww-card);
+  border-color: var(--ww-rule);
+  border-radius: 14px;
+  box-shadow: var(--ww-shadow);
+}
+.app-shell .app-navigation button {
+  background: transparent;
+  color: var(--ww-muted);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.app-shell .app-navigation button:hover:not(.is-active) {
+  background: var(--ww-wash);
+  color: var(--ww-accent);
+}
+.app-shell .app-navigation button.is-active,
+.app-shell .app-navigation button.is-active:hover {
+  background: var(--ww-primary);
+  color: white;
+}
+
+/* Retain the app's breakpoints and all Leaflet sizing, colors and controls. */
+.app-content .map-view,
+.app-content .instructions,
+.app-content .water-form-card {
+  background: var(--ww-card);
+  color: var(--ww-ink);
+  border: 1px solid var(--ww-rule);
+  border-radius: 18px;
+  box-shadow: var(--ww-shadow);
+}
+
+.water-form-card .water-form-time,
+.water-form-card .water-form-step,
+.water-form-card .water-location-button {
+  background: var(--ww-wash);
+  color: var(--ww-accent);
+  border-color: var(--ww-edge);
+}
+.map-view .map-filter-bar,
+.water-form-card .water-form-header {
+  background: var(--ww-wash);
+  border-color: var(--ww-edge);
+}
+.map-view .map-filter-description,
+.map-view .map-filter-field,
+.water-form .water-field > label,
+.water-form .water-coordinate-heading h4 { color: var(--ww-ink); }
+.map-view .map-filter-field select,
+.map-view .map-search-form input,
+.water-form .water-field :where(input, select, textarea):not([aria-invalid="true"]):not(:disabled):not(:user-invalid) {
+  background-color: white;
+  border-color: var(--ww-field);
+  color: var(--ww-ink);
+}
+.app-content .instructions li::marker,
+.app-content .instructions a { color: var(--ww-accent); }
+.app-content .instructions a { text-underline-offset: 0.18em; }
+.app-content .instructions a:hover { color: var(--ww-brand); }
+
+.map-view .map-tool-toggle {
+  border-color: var(--ww-rule);
+  background: var(--ww-card);
+  color: var(--ww-muted);
+}
+.map-view .map-tool-toggle:hover,
+.map-view .map-tool-toggle.is-open {
+  border-color: var(--ww-edge);
+  background: var(--ww-wash);
+  color: var(--ww-accent);
+}
+.map-view .map-search-panel {
+  border-color: var(--ww-edge);
+  background: var(--ww-wash);
+  color: var(--ww-ink);
+}
+.map-view .map-search-form label { color: var(--ww-ink); }
+.map-view .map-search-form button:not(:disabled),
+.water-form .water-submit-button {
+  background: var(--ww-primary);
+  color: white;
+  font-weight: 700;
+  border: 0;
+  box-shadow: none;
+}
+.map-view .map-search-form button:not(:disabled),
+.water-form .water-submit-button:enabled { cursor: pointer; }
+.map-view .map-search-form button:not(:disabled):hover,
+.water-form .water-submit-button:enabled:hover {
+  background: var(--ww-hover);
+}
+.map-view .map-search-form button:disabled,
+.water-form .water-submit-button:disabled {
+  background: var(--ww-muted);
+  cursor: not-allowed;
+}
+.map-view .map-search-results button {
+  border-color: var(--ww-rule);
+  color: var(--ww-ink);
+}
+.map-view .map-search-results button:hover {
+  border-color: var(--ww-edge);
+  background: var(--ww-wash);
+}
+
+.water-form-card .water-form-intro,
+.water-form .water-form-section-heading p,
+.water-form .water-field label > span { color: var(--ww-muted); }
+.water-form .water-type-option input { accent-color: var(--ww-accent); }
+.water-form .water-type-option:has(input:checked) {
+  color: var(--ww-accent);
+  border-color: var(--ww-accent);
+  background: var(--ww-wash);
+}
+.water-form .water-location-button:enabled:hover {
+  color: white;
+  background: var(--ww-accent);
+}
+
+/* Two-tone ring on the app UI. Preserve Leaflet's own focus behavior. */
+.app-shell :is(.app-navigation, .map-tools, .map-filter-bar, .map-search-panel, .instructions, form)
+  :is(a, button, input, select, textarea, summary):focus-visible,
+.water-form .water-type-option:has(input:focus-visible) {
+  outline: 3px solid var(--ww-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+
+@media (max-width: 520px) {
+  .app-header .app-brand { gap: 6px; }
+  .app-header .app-brand h1 { font-size: 1.65rem; }
+  .app-header .app-brand .app-eyebrow { letter-spacing: 0.06em; }
+}
+
+@media (max-width: 240px) {
+  .app-header .app-brand { gap: 4px; }
+  .app-header .app-brand-mark {
+    width: 52px;
+    height: 78px;
+  }
+  .app-header .app-brand h1 { font-size: 1.35rem; }
+  .app-header .app-brand .app-eyebrow {
+    font-size: 0.48rem;
+    letter-spacing: 0.025em;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-header .app-brand-mark,
+  .water-form-header .water-form-emblem { display: none; }
+  .app-shell .app-navigation button.is-active { outline: 2px solid Highlight; outline-offset: -3px; }
+}

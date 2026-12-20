@@ -28,7 +28,7 @@ const Instructions = () => (
         check that the pin is in the right place.
       </li>
       <li>
-        <a href='https://www.homedepot.com/p/Husky-4-Way-Sillcock-Key-16PL0129/304217572'>
+        <a href='https://www.acehardware.com/departments/plumbing/plumbing-tools/specialty-tools/2108892?store=17309'>
           Example of a water key
         </a>
       </li>

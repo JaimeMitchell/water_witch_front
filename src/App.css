@@ -154,6 +154,7 @@ button {
 }
 
 .app-navigation button:focus-visible,
+.map-tool-toggle:focus-visible,
 .water-form button:focus-visible,
 .water-field input:focus-visible,
 .water-field select:focus-visible,
@@ -191,15 +192,67 @@ button {
   letter-spacing: -0.025em;
 }
 
-.map-caption > span {
-  padding: 8px 12px;
+.map-tools {
+  display: flex;
+  gap: 9px;
+  margin: 0 24px 12px;
+}
+
+.map-tool-toggle {
+  display: inline-flex;
+  min-height: 45px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
   border: 1px solid var(--water-line);
-  border-radius: 999px;
-  background: #f6faf8;
-  color: var(--water-muted);
-  font-size: 0.8rem;
-  font-weight: 650;
-  white-space: nowrap;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #456360;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 700;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.map-tool-toggle:hover,
+.map-tool-toggle.is-open {
+  border-color: #b7d9ce;
+  background: #edf7f2;
+  color: var(--water-deep);
+}
+
+.map-tool-toggle > svg:first-child {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.map-tool-toggle .map-tool-chevron {
+  width: 15px;
+  height: 15px;
+  margin-left: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  transition: transform 140ms ease;
+}
+
+.map-tool-toggle.is-open .map-tool-chevron {
+  transform: rotate(180deg);
+}
+
+.map-tool-panel[hidden] {
+  display: none;
 }
 
 .map-filter-bar {
@@ -212,6 +265,115 @@ button {
   border: 1px solid #e0ece7;
   border-radius: 15px;
   background: #f7fbf9;
+}
+
+.map-search-panel {
+  margin: 0 24px 16px;
+  padding: 15px;
+  border: 1px solid #e0ece7;
+  border-radius: 15px;
+  background: #f7fbf9;
+}
+
+.map-search-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: #294d4a;
+  font-size: 0.82rem;
+  font-weight: 720;
+}
+
+.map-search-input-row {
+  display: flex;
+  gap: 9px;
+}
+
+.map-search-input-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 0 12px;
+  border: 1px solid #d5e4de;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--water-ink);
+  font-size: 0.9rem;
+}
+
+.map-search-input-row input:focus-visible,
+.map-search-input-row button:focus-visible,
+.map-search-results button:focus-visible {
+  outline: 3px solid rgba(17, 152, 137, 0.28);
+  outline-offset: 2px;
+}
+
+.map-search-input-row button {
+  min-width: 96px;
+  min-height: 45px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--water-deep);
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.map-search-input-row button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.map-search-message {
+  margin: 10px 0 0;
+  color: #8d493d;
+  font-size: 0.82rem;
+}
+
+.map-search-results {
+  display: grid;
+  gap: 7px;
+  max-height: 240px;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.map-search-results button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid #e0ece7;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--water-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.map-search-results button:hover {
+  border-color: #b7d9ce;
+  background: #edf7f2;
+}
+
+.map-search-results span {
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-search-results small {
+  color: var(--water-muted);
+  font-size: 0.72rem;
 }
 
 .map-filter-intro {
@@ -1035,10 +1197,21 @@ button {
     font-size: 1.2rem;
   }
 
-  .map-caption > span {
-    margin-top: 2px;
-    padding: 7px 9px;
-    font-size: 0.69rem;
+  .map-tools {
+    gap: 8px;
+    margin: 0 15px 11px;
+  }
+
+  .map-tool-toggle {
+    flex: 1;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 0.83rem;
+  }
+
+  .map-tool-toggle .map-tool-chevron {
+    margin-left: 0;
   }
 
   .map-filter-bar {
@@ -1046,6 +1219,20 @@ button {
     gap: 10px;
     margin: 0 15px 12px;
     padding: 13px;
+  }
+
+  .map-search-panel {
+    margin: 0 15px 12px;
+    padding: 13px;
+  }
+
+  .map-search-input-row {
+    gap: 7px;
+  }
+
+  .map-search-input-row button {
+    min-width: 81px;
+    padding: 0 11px;
   }
 
   .map-filter-fields {

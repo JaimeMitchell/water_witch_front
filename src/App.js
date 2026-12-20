@@ -8,7 +8,7 @@ import MarkerClusterGroup from 'react-leaflet-cluster';
 
 import './App.css';
 import Instructions from './components/Instructions';
-import GeoCodeBar from './components/GeoCodeBar';
+import GeoCodeBar, { SearchResultMarker } from './components/GeoCodeBar';
 import LocationMarker, { LocateMeControl } from './components/LocationMarker';
 import FilterMenu from './components/FilterMenu';
 import WaterForm from './components/WaterForm';
@@ -76,9 +76,8 @@ const violetIcon = new L.Icon({
 
 const views = [
   { value: 'map', label: 'Map' },
-  { value: 'instructions', label: 'Helpful tips' },
-  { value: 'search', label: 'Search' },
   { value: 'form', label: 'Add a location' },
+  { value: 'instructions', label: 'Helpful tips' },
 ];
 
 const addFountainAPI = (marker) => {
@@ -93,6 +92,9 @@ const App = () => {
   const [fountains, setFountains] = useState([]);
   const [icon, setIcon] = useState(blueIcon);
   const [selectedOption, setSelectedOption] = useState('map');
+  const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(false);
+  const [isSearchPanelOpen, setIsSearchPanelOpen] = useState(false);
+  const [searchResult, setSearchResult] = useState(null);
 
   const handleFormSubmit = async (form) => {
     const newMarker = await addFountainAPI(form);
@@ -183,9 +185,6 @@ const App = () => {
         {selectedOption === 'instructions' && (
           <Instructions className='fullscreen-component' />
         )}
-        {selectedOption === 'search' && (
-          <GeoCodeBar apiKey={apiKey} className='fullscreen-component' />
-        )}
         {selectedOption === 'form' && (
           <WaterForm
             className='fullscreen-component form'
@@ -199,14 +198,71 @@ const App = () => {
                 <p className='app-eyebrow'>A little refreshment, nearby</p>
                 <h2 id='map-heading'>Find a water stop</h2>
               </div>
-              <span>{fountains.length.toLocaleString()} mapped spots</span>
             </div>
-            <FilterMenu
-              selectedType={selectedType}
-              setSelectedType={setSelectedType}
-              selectedBorough={selectedBorough}
-              setSelectedBorough={setSelectedBorough}
-            />
+            <div className='map-tools' role='group' aria-label='Map tools'>
+              <button
+                type='button'
+                className={`map-tool-toggle${isFilterPanelOpen ? ' is-open' : ''}`}
+                aria-controls='map-filter-panel'
+                aria-expanded={isFilterPanelOpen}
+                onClick={() => setIsFilterPanelOpen((open) => !open)}
+              >
+                <svg viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
+                  <path d='M4 7h7m4 0h5M4 17h3m4 0h9' />
+                  <circle cx='13' cy='7' r='2' />
+                  <circle cx='9' cy='17' r='2' />
+                </svg>
+                <span>Filters</span>
+                <svg
+                  className='map-tool-chevron'
+                  viewBox='0 0 24 24'
+                  aria-hidden='true'
+                  focusable='false'
+                >
+                  <path d='m7 10 5 5 5-5' />
+                </svg>
+              </button>
+              <button
+                type='button'
+                className={`map-tool-toggle${isSearchPanelOpen ? ' is-open' : ''}`}
+                aria-controls='map-search-panel'
+                aria-expanded={isSearchPanelOpen}
+                onClick={() => setIsSearchPanelOpen((open) => !open)}
+              >
+                <svg viewBox='0 0 24 24' aria-hidden='true' focusable='false'>
+                  <circle cx='10.8' cy='10.8' r='6.3' />
+                  <path d='m15.4 15.4 4.1 4.1' />
+                </svg>
+                <span>Search</span>
+                <svg
+                  className='map-tool-chevron'
+                  viewBox='0 0 24 24'
+                  aria-hidden='true'
+                  focusable='false'
+                >
+                  <path d='m7 10 5 5 5-5' />
+                </svg>
+              </button>
+            </div>
+            <div
+              id='map-filter-panel'
+              className='map-tool-panel'
+              hidden={!isFilterPanelOpen}
+            >
+              <FilterMenu
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+                selectedBorough={selectedBorough}
+                setSelectedBorough={setSelectedBorough}
+              />
+            </div>
+            <div
+              id='map-search-panel'
+              className='map-tool-panel'
+              hidden={!isSearchPanelOpen}
+            >
+              <GeoCodeBar apiKey={apiKey} onSelectResult={setSearchResult} />
+            </div>
             <div className='map'>
               <MapContainer
                 center={[40.7157, -73.8667]}
@@ -219,6 +275,7 @@ const App = () => {
                 />
                 <LocationMarker />
                 <LocateMeControl />
+                <SearchResultMarker result={searchResult} />
                 <GeoJSON data={fountains} />
                 <MarkerClusterGroup
                   chunkedLoading
