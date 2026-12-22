@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
-import { CircleMarker, useMap, useMapEvents } from 'react-leaflet';
+import { Marker, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
+import personIconUrl from '../waterwitch-theme/assets/water-witch-location-marker.png';
+
+const personIcon = new L.Icon({
+  iconUrl: personIconUrl,
+  iconSize: [52, 52],
+  iconAnchor: [48,36],
+});
 
 const LocationMarker = () => {
   const [position, setPosition] = useState(null);
@@ -12,15 +19,9 @@ const LocationMarker = () => {
   });
 
   return position ? (
-    <CircleMarker
-      center={position}
-      radius={7}
-      pathOptions={{
-        color: '#ffffff',
-        weight: 2,
-        fillColor: '#168de2',
-        fillOpacity: 1,
-      }}
+    <Marker
+      position={position}
+      icon={personIcon}
     />
   ) : null;
 };
