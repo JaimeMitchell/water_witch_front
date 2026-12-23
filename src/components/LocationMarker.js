@@ -5,8 +5,8 @@ import personIconUrl from '../waterwitch-theme/assets/water-witch-location-marke
 
 const personIcon = new L.Icon({
   iconUrl: personIconUrl,
-  iconSize: [52, 52],
-  iconAnchor: [48,36],
+  iconSize: [60, 60],
+  iconAnchor: [30,60],
 });
 
 const LocationMarker = () => {
